@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Phong Vân Truyền Kỳ - Web Client Hoàn Chỉnh</title>
+  <style>
+    :root {
+      --bg: #081018;
+      --panel: #11202c;
+      --panel-2: #182c3c;
+      --gold: #e7c26b;
+      --gold-dim: #9c7a2d;
+      --cyan: #38c9c7;
+      --red: #e03131;
+      --blue: #1c7ed6;
+      --green: #2f9e44;
+      --text: #eef6f9;
+      --muted: #93aab6;
+      --border: #264354;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: linear-gradient(90deg, #0d2130, #163042);
+      border-bottom: 1px solid var(--gold-dim);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .title-group h1 { font-size: 16px; color: var(--gold); letter-spacing: 0.4px; }
+    .badge-info {
+      font-size: 11px;
+      background: #07131c;
+      color: var(--cyan);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .nav-tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #dfb452, #9b7222);
+      color: #10151a;
+      border-color: #ffe399;
+    }
+
+    .page { display: none; flex: 1; overflow: hidden; }
+    .page.active { display: flex; }
+
+    /* TRANG CHƠI GAME */
+    #page-game {
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      background: #050a0f;
+      padding: 6px;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1120px;
+      max-height: 700px;
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0c1720;
+    }
+    #gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .hud-tl {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(9, 19, 28, 0.88);
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      padding: 6px 10px;
+      pointer-events: none;
+    }
+    .hud-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+      overflow: hidden;
+      background: #070e14;
+    }
+    .hud-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .hud-stats { font-size: 11px; line-height: 1.3; }
+    .hud-stats b { color: var(--gold); font-size: 12px; }
+    .meter { width: 118px; height: 7px; background: #1d2e3b; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+    .meter-hp { height: 100%; background: var(--red); width: 100%; transition: width 0.2s; }
+    .meter-mp { height: 100%; background: var(--blue); width: 100%; transition: width 0.2s; }
+
+    .hud-tr {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(9, 19, 28, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      text-align: right;
+      color: var(--cyan);
+      pointer-events: none;
+    }
+
+    .hud-log {
+      position: absolute;
+      bottom: 58px;
+      left: 10px;
+      width: min(300px, calc(100% - 20px));
+      max-height: 88px;
+      overflow-y: auto;
+      background: rgba(7, 15, 22, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: #d3e7f0;
+      pointer-events: none;
+    }
+
+    .hud-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: calc(100% - 16px);
+      background: rgba(9, 19, 28, 0.92);
+      border: 1px solid var(--gold-dim);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .act-btn {
+      background: #173042;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .act-btn:active { transform: scale(0.97); background: #234963; }
+
+    .drawer {
+      display: none;
+      position: absolute;
+      inset: 42px 12px 54px 12px;
+      background: rgba(12, 24, 34, 0.96);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      flex-direction: column;
+      z-index: 15;
+    }
+    .drawer.open { display: flex; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .drawer-head h3 { font-size: 14px; color: var(--gold); }
+    .btn-x {
+      background: #8b2c2c;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .drawer-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      align-content: start;
+    }
+    .slot {
+      background: #0a151e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .slot:hover { border-color: var(--gold); }
+    .slot img { width: 52px; height: 52px; object-fit: contain; }
+    .slot span { display: block; font-size: 11px; color: var(--gold); margin-top: 4px; }
+
+    /* TRANG KHO TÀI NGUYÊN & BẢN DỊCH */
+    #page-explorer.active { display: flex; flex-wrap: wrap; }
+    .list-pane {
+      width: 290px;
+      max-width: 100%;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .search-bar {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .search-bar input, .search-bar select {
+      background: #08121a;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .items-ul { list-style: none; overflow-y: auto; flex: 1; }
+    .items-ul li {
+      padding: 8px 10px;
+      border-bottom: 1px solid #182d3b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .items-ul li.active { background: #1c4c68; }
+    .pill-ext { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .pill-ext.png { background: var(--green); }
+    .pill-ext.dat { background: #d9480f; }
+
+    .detail-pane {
+      flex: 1;
+      min-width: 280px;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .box h3 { font-size: 14px; color: var(--gold); margin-bottom: 6px; }
+    .img-stage {
+      background: repeating-conic-gradient(#152633 0% 25%, #0d1822 0% 50%) 50% / 18px 18px;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      overflow: auto;
+      max-height: 420px;
+    }
+    .img-stage img { max-width: 100%; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: #1a3748;
+      border: 1px solid #33627d;
+      color: #ffe299;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    pre.dump {
+      background: #070e14;
+      color: #69db7c;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+    @media (max-width: 700px) {
+      .list-pane { width: 100%; height: 42%; border-right: none; border-bottom: 1px solid var(--border); }
+      .detail-pane { height: 58%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>⚔️ Phong Vân Truyền Kỳ Web</h1>
+    <span class="badge-info" id="statusBadge">Đang tải manifest.json...</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchPage('page-game', this)">🎮 Chơi Game</button>
+    <button class="tab-btn" onclick="switchPage('page-explorer', this)">📦 439 File & Dịch .DAT</button>
+  </div>
+</header>
+
+<section id="page-game" class="page active">
+  <div id="stage">
+    <canvas id="gameCanvas" width="1120" height="700"></canvas>
+
+    <div class="hud-tl">
+      <div class="hud-avatar"><img id="hudAvatar" src="pvttk_assets/284.png" alt="Avatar"></div>
+      <div class="hud-stats">
+        <b id="charLabel">Thiếu Hiệp · Lv.60</b>
+        <div>HP: <span id="hpVal">1000/1000</span></div>
+        <div class="meter"><div class="meter-hp" id="hpBar"></div></div>
+        <div>MP: <span id="mpVal">500/500</span></div>
+        <div class="meter"><div class="meter-mp" id="mpBar"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-tr" id="hudZone">
+      <div>Bản đồ: 330.png</div>
+      <div>Cấp: 60 | Vàng: 99,999</div>
+    </div>
+
+    <div class="hud-log" id="logBox">
+      <div>[Hệ thống] Chạm bản đồ để di chuyển, chạm Boss hoặc bấm Tung Chiêu để chiến đấu.</div>
+    </div>
+
+    <div class="hud-bar">
+      <button class="act-btn" onclick="openDrawer('char')">Tạo N.Vật (003)</button>
+      <button class="act-btn" onclick="openDrawer('bag')">Túi Đồ / Quà (012)</button>
+      <button class="act-btn" onclick="openDrawer('mount')">Thú Cưỡi / Pet (072/089)</button>
+      <button class="act-btn" onclick="castSkill()">Tung Chiêu</button>
+      <button class="act-btn" onclick="nextMap()">Đổi Map</button>
+    </div>
+
+    <div class="drawer" id="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Danh sách</h3>
+        <button class="btn-x" onclick="closeDrawer()">Đóng ✕</button>
+      </div>
+      <div class="drawer-grid" id="drawerGrid"></div>
+    </div>
+  </div>
+</section>
+
+<section id="page-explorer" class="page">
+  <aside class="list-pane">
+    <div class="search-bar">
+      <input type="text" id="qInput" placeholder="Tìm tên file (vd: 284, 330, 072)..." oninput="renderList()">
+      <select id="extSelect" onchange="renderList()">
+        <option value="all">Tất cả 439 mục</option>
+        <option value="png">Ảnh PNG (151 file)</option>
+        <option value="dat">Dữ liệu DAT (288 file)</option>
+      </select>
+    </div>
+    <ul class="items-ul" id="fileUl"></ul>
+  </aside>
+  <main class="detail-pane" id="detailPane">
+    <div class="box">
+      <h3>Bản dịch & soi tài nguyên PVTTK</h3>
+      <p style="font-size:12px; color:var(--muted);">
+        Chọn bất kỳ file <code>.png</code> hoặc <code>.dat</code> nào bên danh sách để xem ảnh hoặc xem các nhãn tiếng Việt / tiếng Trung đã giải mã[span_17](start_span)[span_17](end_span).
+      </p>
+    </div>
+  </main>
+</section>
+
+<script>
+  const ASSET_BASE = 'pvttk_assets';
+
+  // Bảng nhãn dịch trích xuất trực tiếp từ các file .dat trong bộ 439 mục
+  const TRANSLATED_DAT = {
+    "001.dat": ["Xuất chiến", "Dự bị", "Kiến trúc"],
+    "003.dat": ["Tạo N.Vật", "Tạo hình 1", "Nhấp avatar chọn giới tính / phái / phe"],
+    "012.dat": ["Tên đạo cụ", "Nhận quà", "Chưa đến giờ", "Quà Online"],
+    "014.dat": ["Hoàng cung", "Tăng LV", "Quân Lực", "C.Lệnh Thư", "T.Nguyên", "Q.Khố", "Kiến trúc"],
+    "016.dat": ["Xác nhận", "Quay lại", "Thử lại", "Số thẻ", "Mật khẩu thẻ"],
+    "017.dat": ["Kênh", "Nhập tin", "Bạn"],
+    "020.dat": ["Kiến trúc", "V.Trí", "Quân Tình", "Chiến Báo"],
+    "023.dat": ["Sôi Nổi", "Tiến độ", "G.Thích"],
+    "024.dat": ["Quà Login"],
+    "026.dat": ["Điểm Skill còn:"],
+    "027.dat": ["Biểu cảm"],
+    "031.dat": ["Thoát xem"],
+    "042.dat": ["Cơ bản", "Thuộc tính", "Kỹ năng", "Xã hội", "Sức mạnh", "Thể chất", "Nhanh nhẹn", "Trí lực"],
+    "045.dat": ["DS ảnh"],
+    "046.dat": ["Tên nhân vật", "Cấp độ", "Hạng"],
+    "052.dat": ["Áp tiêu", "Công", "Đối kháng NV"],
+    "054.dat": ["Luyện"],
+    "056.dat": ["Nạp"],
+    "067.dat": ["Vào", "Lọc", "Thao tác"],
+    "068.dat": ["Skill chính", "Yêu cầu học", "Thao tác", "Tên skill", "Học Lv20", "Điểm Skill còn:"],
+    "071.dat": ["Nghề nghiệp", "Bái sư", "Nhận đệ tử", "Phái", "Tr.Thái", "Sư phụ"],
+    "072.dat": ["Chọn thú cưỡi", "Thông tin", "Xác nhận", "Chọn 1 trong 3 Thú Cưỡi"],
+    "073.dat": ["Tặng:", "Rút", "Nhận thư", "Phí:"],
+    "074.dat": ["T.Bị Phụ Ma", "Phụ Ma"],
+    "086.dat": ["TIPs Thú Cưỡi", "Chi tiết"],
+    "089.dat": ["Nghỉ", "Thả", "Đạo cụ", "S.Mạnh", "Thể Chất", "Trí Lực", "Cảm Giác", "Phẩm"],
+    "090.dat": ["HT Thư"],
+    "092.dat": ["B.Luận"],
+    "095.dat": ["NV Dân", "Giới hạn", "NV phái", "Giới hạn phái", "Thao tác"],
+    "096.dat": ["Yêu cầu đội"]
+  };
+
+  let entries = [];
+
+  function switchPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function initManifest() {
+    try {
+      const r = await fetch(`${ASSET_BASE}/manifest.json`);
+      if (!r.ok) throw new Error();
+      const data = await r.json();
+      entries = data.entries || [];
+      document.getElementById('statusBadge').textContent =
+        `Đã nạp ${entries.length} mục (${data.png_files} PNG · ${data.decoded_files - data.png_files} DAT)`;
+    } catch {
+      document.getElementById('statusBadge').textContent = 'Chế độ danh sách dự phòng (000–438)';
+      for (let i = 0; i < 439; i++) {
+        const id = String(i).padStart(3, '0');
+        const ext = TRANSLATED_DAT[`${id}.dat`] || i % 3 === 1 ? 'dat' : 'png';
+        entries.push({ index: i, file: `${id}.${ext}`, decoded_size: 0 });
+      }
+    }
+    renderList();
+  }
+
+  function renderList() {
+    const ul = document.getElementById('fileUl');
+    const kw = document.getElementById('qInput').value.trim().toLowerCase();
+    const ext = document.getElementById('extSelect').value;
+    ul.innerHTML = '';
+
+    entries.forEach(item => {
+      const isPng = item.file.endsWith('.png');
+      if (ext === 'png' && !isPng) return;
+      if (ext === 'dat' && isPng) return;
+      if (kw && !item.file.toLowerCase().includes(kw)) return;
+
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${item.file}</span><span class="pill-ext ${isPng ? 'png' : 'dat'}">${isPng ? 'PNG' : 'DAT'}</span>`;
+      li.onclick = () => showDetail(item, li);
+      ul.appendChild(li);
+    });
+  }
+
+  async function showDetail(item, li) {
+    document.querySelectorAll('#fileUl li').forEach(el => el.classList.remove('active'));
+    li.classList.add('active');
+    const pane = document.getElementById('detailPane');
+    const url = `${ASSET_BASE}/${item.file}`;
+
+    if (item.file.endsWith('.png')) {
+      pane.innerHTML = `
+        <div class="box">
+          <h3>Ảnh ${item.file}</h3>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Index #${item.index} · ${item.decoded_size || '?'} bytes</p>
+          <div class="img-stage">
+            <img src="${url}" onload="this.nextElementSibling.textContent = 'Kích thước: ' + this.naturalWidth + ' × ' + this.naturalHeight + ' px'">
+            <div style="margin-top:6px; font-size:12px; color:var(--gold);"></div>
+          </div>
+        </div>
+      `;
+    } else {
+      let decodedChips = TRANSLATED_DAT[item.file] || [];
+      let hexText = '';
+      try {
+        const res = await fetch(url);
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (!decodedChips.length) {
+          const rawStr = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+          const found = rawStr.match(/[\u00C0-\u1EF9\u4E00-\u9FA5a-zA-Z0-9_.:/\-() ]{2,}/g) || [];
+          decodedChips = [...new Set(found.map(s => s.trim()).filter(s => s.length >= 2))].slice(0, 12);
+        }
+        const lines = [];
+        for (let i = 0; i < Math.min(bytes.length, 384); i += 16) {
+          let h = [], a = '';
+          for (let j = 0; j < 16; j++) {
+            if (i + j < bytes.length) {
+              const b = bytes[i + j];
+              h.push(b.toString(16).padStart(2, '0'));
+              a += (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.';
+            } else h.push('  ');
+          }
+          lines.push(`${i.toString(16).padStart(4, '0')}  ${h.join(' ')}  |${a}|`);
+        }
+        hexText = lines.join('\n');
+      } catch {
+        hexText = 'Chưa đọc được nội dung nhị phân trực tiếp trên trình duyệt này.';
+      }
+
+      pane.innerHTML = `
+        <div class="box">
+          <h3>Bản dịch & nhãn trích xuất: ${item.file}</h3>
+          <div class="chips">
+            ${decodedChips.length
+              ? decodedChips.map(c => `<span class="chip">${c.replace(/</g, '&lt;')}</span>`).join('')
+              : '<span style="font-size:12px; color:var(--muted);">Dữ liệu nhị phân / tọa độ / cấu trúc riêng</span>'}
+          </div>
+        </div>
+        <div class="box">
+          <h3>Hex Dump (384 bytes đầu)</h3>
+          <pre class="dump">${hexText}</pre>
+        </div>
+      `;
+    }
+  }
+
+  // GAMEPLAY WEB
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const mapList = ['330.png', '427.png', '342.png', '025.png'];
+  let mapIdx = 0;
+  let gold = 99999;
+
+  const mapImg = new Image();
+  const charImg = new Image();
+  const bossImg = new Image();
+  const fxImg = new Image();
+
+  function loadGameImages() {
+    mapImg.src = `${ASSET_BASE}/${mapList[mapIdx]}`;
+    charImg.src = `${ASSET_BASE}/284.png`;
+    bossImg.src = `${ASSET_BASE}/113.png`;
+    fxImg.src = `${ASSET_BASE}/236.png`;
+  }
+  loadGameImages();
+
+  const state = {
+    px: 260, py: 430, tx: 260, ty: 430,
+    hp: 1000, maxHp: 1000, mp: 500, maxMp: 500,
+    bx: 780, by: 400, bhp: 3000, bmaxHp: 3000,
+    fxFrame: 0, popups: []
+  };
+
+  function logMsg(msg) {
+    const el = document.getElementById('logBox');
+    const div = document.createElement('div');
+    div.textContent = msg;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function syncHud() {
+    document.getElementById('hpVal').textContent = `${state.hp}/${state.maxHp}`;
+    document.getElementById('mpVal').textContent = `${state.mp}/${state.maxMp}`;
+    document.getElementById('hpBar').style.width = `${(state.hp / state.maxHp) * 100}%`;
+    document.getElementById('mpBar').style.width = `${(state.mp / state.maxMp) * 100}%`;
+    document.getElementById('hudZone').innerHTML =
+      `<div>Map: ${mapList[mapIdx]}</div><div>Vàng: ${gold.toLocaleString()}</div>`;
+  }
+
+  function nextMap() {
+    mapIdx = (mapIdx + 1) % mapList.length;
+    mapImg.src = `${ASSET_BASE}/${mapList[mapIdx]}`;
+    logMsg(`[Bản đồ] Chuyển sang ${mapList[mapIdx]}`);
+    syncHud();
+  }
+
+  function castSkill() {
+    if (state.mp < 40) {
+      logMsg('[Nhắc] Không đủ MP (cần 40 MP).');
+      return;
+    }
+    state.mp -= 40;
+    state.fxFrame = 24;
+    const dmg = Math.floor(320 + Math.random() * 180);
+    state.bhp = Math.max(0, state.bhp - dmg);
+    state.popups.push({ x: state.bx, y: state.by - 85, txt: `-${dmg}`, life: 42 });
+    logMsg(`[Chiêu thức] Gây ${dmg} sát thương!`);
+    if (state.bhp === 0) {
+      gold += 500;
+      logMsg('[Chiến thắng] Hạ Boss, nhận +500 Vàng!');
+      setTimeout(() => { state.bhp = state.bmaxHp; }, 1200);
+    }
+    syncHud();
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (canvas.width / r.width);
+    const y = (e.clientY - r.top) * (canvas.height / r.height);
+    if (Math.hypot(x - state.bx, y - state.by) < 100) {
+      castSkill();
+    } else {
+      state.tx = x;
+      state.ty = y;
+    }
+  });
+
+  function openDrawer(mode) {
+    const drawer = document.getElementById('drawer');
+    const title = document.getElementById('drawerTitle');
+    const grid = document.getElementById('drawerGrid');
+    grid.innerHTML = '';
+
+    const sets = {
+      char: {
+        t: 'Tạo N.Vật (003.dat) — Chọn ngoại hình',
+        list: ['284.png', '113.png', '254.png', '139.png', '366.png', '199.png', '149.png', '005.png']
+      },
+      bag: {
+        t: 'Túi Đồ & Quà Online (012.dat)',
+        list: ['000.png', '011.png', '021.png', '076.png', '105.png', '122.png', '163.png', '174.png']
+      },
+      mount: {
+        t: 'Thú Cưỡi & Pet (072.dat / 089.dat)',
+        list: ['218.png', '249.png', '238.png', '085.png', '329.png', '319.png']
+      }
+    };
+
+    const cfg = sets[mode];
+    title.textContent = cfg.t;
+    cfg.list.forEach(fname => {
+      const div = document.createElement('div');
+      div.className = 'slot';
+      div.innerHTML = `<img src="${ASSET_BASE}/${fname}"><span>${fname}</span>`;
+      div.onclick = () => {
+        if (mode === 'char') {
+          charImg.src = `${ASSET_BASE}/${fname}`;
+          document.getElementById('hudAvatar').src = `${ASSET_BASE}/${fname}`;
+          logMsg(`[Nhân vật] Đổi tạo hình thành ${fname}`);
+        } else {
+          state.hp = state.maxHp;
+          state.mp = state.maxMp;
+          syncHud();
+          logMsg(`[Sử dụng] Kích hoạt ${fname}, hồi đầy HP/MP`);
+        }
+        closeDrawer();
+      };
+      grid.appendChild(div);
+    });
+    drawer.classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (mapImg.complete && mapImg.naturalWidth) {
+      ctx.drawImage(mapImg, 0, 0, canvas.width, canvas.height);
+    }
+
+    const dx = state.tx - state.px;
+    const dy = state.ty - state.py;
+    const d = Math.hypot(dx, dy);
+    if (d > 4) {
+      state.px += (dx / d) * 5;
+      state.py += (dy / d) * 5;
+    }
+
+    if (bossImg.complete && bossImg.naturalWidth) {
+      ctx.drawImage(bossImg, state.bx - 80, state.by - 95, 160, 180);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(state.bx - 55, state.by - 115, 110, 10);
+    ctx.fillStyle = '#f03e3e';
+    ctx.fillRect(state.bx - 54, state.by - 114, 108 * (state.bhp / state.bmaxHp), 8);
+
+    const bob = Math.sin(Date.now() / 180) * 3;
+    if (charImg.complete && charImg.naturalWidth) {
+      ctx.drawImage(charImg, state.px - 75, state.py - 100 + bob, 150, 175);
+    }
+
+    if (state.fxFrame > 0) {
+      state.fxFrame--;
+      if (fxImg.complete && fxImg.naturalWidth) {
+        ctx.save();
+        ctx.translate(state.bx, state.by - 15);
+        ctx.rotate((24 - state.fxFrame) * 0.25);
+        ctx.drawImage(fxImg, -95, -95, 190, 190);
+        ctx.restore();
+      }
+    }
+
+    state.popups.forEach((p, idx) => {
+      p.y -= 1.2;
+      p.life--;
+      ctx.fillStyle = '#ffd43b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.txt, p.x, p.y);
+      if (p.life <= 0) state.popups.splice(idx, 1);
+    });
+
+    if (state.mp < state.maxMp && Math.random() < 0.06) {
+      state.mp = Math.min(state.maxMp, state.mp + 2);
+      syncHud();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  initManifest();
+  syncHud();
+  loop();
+</script>
+</body>
+</html>
