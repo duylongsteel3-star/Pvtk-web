@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Phong Vân Truyền Kỳ - Web Client Hoàn Chỉnh</title>
+  <title>Phong Vân Truyền Kỳ Web</title>
   <style>
     :root {
       --bg: #081018;
@@ -32,21 +32,21 @@
     header {
       background: linear-gradient(90deg, #0d2130, #163042);
       border-bottom: 1px solid var(--gold-dim);
-      padding: 8px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       z-index: 20;
     }
-    .title-group { display: flex; align-items: center; gap: 10px; }
-    .title-group h1 { font-size: 16px; color: var(--gold); letter-spacing: 0.4px; }
+    .title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-group h1 { font-size: 15px; color: var(--gold); }
     .badge-info {
       font-size: 11px;
       background: #07131c;
       color: var(--cyan);
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
     }
@@ -55,7 +55,7 @@
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -70,7 +70,6 @@
     .page { display: none; flex: 1; overflow: hidden; }
     .page.active { display: flex; }
 
-    /* TRANG CHƠI GAME */
     #page-game {
       position: relative;
       align-items: center;
@@ -93,84 +92,91 @@
 
     .hud-tl {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       background: rgba(9, 19, 28, 0.88);
       border: 1px solid var(--gold-dim);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       pointer-events: none;
     }
     .hud-avatar {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 6px;
       border: 1px solid var(--gold);
       overflow: hidden;
       background: #070e14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--gold);
     }
     .hud-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .hud-stats { font-size: 11px; line-height: 1.3; }
+    .hud-stats { font-size: 11px; line-height: 1.25; }
     .hud-stats b { color: var(--gold); font-size: 12px; }
-    .meter { width: 118px; height: 7px; background: #1d2e3b; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+    .meter { width: 110px; height: 7px; background: #1d2e3b; border-radius: 4px; overflow: hidden; margin-top: 2px; }
     .meter-hp { height: 100%; background: var(--red); width: 100%; transition: width 0.2s; }
     .meter-mp { height: 100%; background: var(--blue); width: 100%; transition: width 0.2s; }
 
     .hud-tr {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 8px;
+      right: 8px;
       background: rgba(9, 19, 28, 0.88);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       font-size: 11px;
       text-align: right;
       color: var(--cyan);
       pointer-events: none;
     }
 
-    .hud-log {
+    .hud-bottom-wrap {
       position: absolute;
-      bottom: 58px;
-      left: 10px;
-      width: min(300px, calc(100% - 20px));
-      max-height: 88px;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-log {
+      width: min(340px, 100%);
+      max-height: 76px;
       overflow-y: auto;
-      background: rgba(7, 15, 22, 0.78);
+      background: rgba(7, 15, 22, 0.82);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 5px 8px;
       font-size: 11px;
       color: #d3e7f0;
-      pointer-events: none;
+      pointer-events: auto;
     }
-
     .hud-bar {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       justify-content: center;
-      width: calc(100% - 16px);
       background: rgba(9, 19, 28, 0.92);
       border: 1px solid var(--gold-dim);
       border-radius: 9px;
-      padding: 6px 8px;
+      padding: 6px;
+      pointer-events: auto;
     }
     .act-btn {
       background: #173042;
       color: var(--gold);
       border: 1px solid var(--gold-dim);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -179,7 +185,7 @@
     .drawer {
       display: none;
       position: absolute;
-      inset: 42px 12px 54px 12px;
+      inset: 58px 8px 86px 8px;
       background: rgba(12, 24, 34, 0.96);
       border: 1.5px solid var(--gold);
       border-radius: 10px;
@@ -196,7 +202,7 @@
       padding-bottom: 8px;
       margin-bottom: 10px;
     }
-    .drawer-head h3 { font-size: 14px; color: var(--gold); }
+    .drawer-head h3 { font-size: 13px; color: var(--gold); }
     .btn-x {
       background: #8b2c2c;
       color: #fff;
@@ -210,7 +216,7 @@
       flex: 1;
       overflow-y: auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
       gap: 8px;
       align-content: start;
     }
@@ -223,13 +229,12 @@
       cursor: pointer;
     }
     .slot:hover { border-color: var(--gold); }
-    .slot img { width: 52px; height: 52px; object-fit: contain; }
+    .slot img { width: 48px; height: 48px; object-fit: contain; }
     .slot span { display: block; font-size: 11px; color: var(--gold); margin-top: 4px; }
 
-    /* TRANG KHO TÀI NGUYÊN & BẢN DỊCH */
     #page-explorer.active { display: flex; flex-wrap: wrap; }
     .list-pane {
-      width: 290px;
+      width: 280px;
       max-width: 100%;
       background: var(--panel);
       border-right: 1px solid var(--border);
@@ -269,7 +274,7 @@
 
     .detail-pane {
       flex: 1;
-      min-width: 280px;
+      min-width: 260px;
       padding: 12px;
       overflow-y: auto;
       display: flex;
@@ -289,7 +294,7 @@
       border-radius: 6px;
       text-align: center;
       overflow: auto;
-      max-height: 420px;
+      max-height: 400px;
     }
     .img-stage img { max-width: 100%; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -311,8 +316,8 @@
       line-height: 1.45;
     }
     @media (max-width: 700px) {
-      .list-pane { width: 100%; height: 42%; border-right: none; border-bottom: 1px solid var(--border); }
-      .detail-pane { height: 58%; }
+      .list-pane { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--border); }
+      .detail-pane { height: 60%; }
     }
   </style>
 </head>
@@ -321,11 +326,11 @@
 <header>
   <div class="title-group">
     <h1>⚔️ Phong Vân Truyền Kỳ Web</h1>
-    <span class="badge-info" id="statusBadge">Đang tải manifest.json...</span>
+    <span class="badge-info" id="statusBadge">Đang kiểm tra tài nguyên...</span>
   </div>
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="switchPage('page-game', this)">🎮 Chơi Game</button>
-    <button class="tab-btn" onclick="switchPage('page-explorer', this)">📦 439 File & Dịch .DAT</button>
+    <button class="tab-btn" onclick="switchPage('page-explorer', this)">📦 File & Dịch .DAT</button>
   </div>
 </header>
 
@@ -334,9 +339,9 @@
     <canvas id="gameCanvas" width="1120" height="700"></canvas>
 
     <div class="hud-tl">
-      <div class="hud-avatar"><img id="hudAvatar" src="pvttk_assets/284.png" alt="Avatar"></div>
+      <div class="hud-avatar" id="avatarWrap"><img id="hudAvatar" alt="Avatar"></div>
       <div class="hud-stats">
-        <b id="charLabel">Thiếu Hiệp · Lv.60</b>
+        <b>Thiếu Hiệp · Lv.60</b>
         <div>HP: <span id="hpVal">1000/1000</span></div>
         <div class="meter"><div class="meter-hp" id="hpBar"></div></div>
         <div>MP: <span id="mpVal">500/500</span></div>
@@ -344,21 +349,19 @@
       </div>
     </div>
 
-    <div class="hud-tr" id="hudZone">
-      <div>Bản đồ: 330.png</div>
-      <div>Cấp: 60 | Vàng: 99,999</div>
-    </div>
+    <div class="hud-tr" id="hudZone"></div>
 
-    <div class="hud-log" id="logBox">
-      <div>[Hệ thống] Chạm bản đồ để di chuyển, chạm Boss hoặc bấm Tung Chiêu để chiến đấu.</div>
-    </div>
-
-    <div class="hud-bar">
-      <button class="act-btn" onclick="openDrawer('char')">Tạo N.Vật (003)</button>
-      <button class="act-btn" onclick="openDrawer('bag')">Túi Đồ / Quà (012)</button>
-      <button class="act-btn" onclick="openDrawer('mount')">Thú Cưỡi / Pet (072/089)</button>
-      <button class="act-btn" onclick="castSkill()">Tung Chiêu</button>
-      <button class="act-btn" onclick="nextMap()">Đổi Map</button>
+    <div class="hud-bottom-wrap">
+      <div class="hud-log" id="logBox">
+        <div>[Hệ thống] Chạm bản đồ để chạy, chạm Boss hoặc bấm Tung Chiêu để đánh.</div>
+      </div>
+      <div class="hud-bar">
+        <button class="act-btn" onclick="openDrawer('char')">Tạo N.Vật (003)</button>
+        <button class="act-btn" onclick="openDrawer('bag')">Túi Đồ (012)</button>
+        <button class="act-btn" onclick="openDrawer('mount')">Thú Cưỡi (072)</button>
+        <button class="act-btn" onclick="castSkill()">Tung Chiêu</button>
+        <button class="act-btn" onclick="nextMap()">Đổi Map</button>
+      </div>
     </div>
 
     <div class="drawer" id="drawer">
@@ -374,29 +377,26 @@
 <section id="page-explorer" class="page">
   <aside class="list-pane">
     <div class="search-bar">
-      <input type="text" id="qInput" placeholder="Tìm tên file (vd: 284, 330, 072)..." oninput="renderList()">
+      <input type="text" id="qInput" placeholder="Tìm tên file (vd: 065, 071, 427)..." oninput="renderList()">
       <select id="extSelect" onchange="renderList()">
-        <option value="all">Tất cả 439 mục</option>
-        <option value="png">Ảnh PNG (151 file)</option>
-        <option value="dat">Dữ liệu DAT (288 file)</option>
+        <option value="all">Tất cả mục</option>
+        <option value="png">Chỉ file .PNG</option>
+        <option value="dat">Chỉ file .DAT</option>
       </select>
     </div>
     <ul class="items-ul" id="fileUl"></ul>
   </aside>
   <main class="detail-pane" id="detailPane">
     <div class="box">
-      <h3>Bản dịch & soi tài nguyên PVTTK</h3>
+      <h3>Bản dịch & soi file trên repo</h3>
       <p style="font-size:12px; color:var(--muted);">
-        Chọn bất kỳ file <code>.png</code> hoặc <code>.dat</code> nào bên danh sách để xem ảnh hoặc xem các nhãn tiếng Việt / tiếng Trung đã giải mã[span_17](start_span)[span_17](end_span).
+        Chọn một file ở danh sách bên trái để xem ảnh hoặc xem chữ dịch từ file .dat.
       </p>
     </div>
   </main>
 </section>
 
 <script>
-  const ASSET_BASE = 'pvttk_assets';
-
-  // Bảng nhãn dịch trích xuất trực tiếp từ các file .dat trong bộ 439 mục
   const TRANSLATED_DAT = {
     "001.dat": ["Xuất chiến", "Dự bị", "Kiến trúc"],
     "003.dat": ["Tạo N.Vật", "Tạo hình 1", "Nhấp avatar chọn giới tính / phái / phe"],
@@ -430,32 +430,52 @@
     "096.dat": ["Yêu cầu đội"]
   };
 
+  // Tự dò xem file đang nằm ở thư mục gốc (./) hay thư mục con pvttk_assets/
+  let basePrefix = '.';
   let entries = [];
+
+  async function detectBaseAndManifest() {
+    const candidates = ['.', 'pvttk_assets'];
+    for (const p of candidates) {
+      try {
+        const r = await fetch(`${p}/manifest.json`, { cache: 'no-store' });
+        if (r.ok) {
+          basePrefix = p;
+          const data = await r.json();
+          entries = data.entries || [];
+          document.getElementById('statusBadge').textContent =
+            `Nạp ${entries.length} mục (${p === '.' ? 'gốc repo' : p})`;
+          renderList();
+          return;
+        }
+      } catch {}
+    }
+
+    // Kiểm tra xem có file nằm trực tiếp ở gốc repo không
+    try {
+      const testPng = await fetch('./065.png', { cache: 'no-store' });
+      if (testPng.ok) basePrefix = '.';
+    } catch {}
+
+    document.getElementById('statusBadge').textContent =
+      `Danh sách 000–438 (${basePrefix === '.' ? 'gốc repo' : basePrefix})`;
+    for (let i = 0; i < 439; i++) {
+      const id = String(i).padStart(3, '0');
+      const ext = TRANSLATED_DAT[`${id}.dat`] || i % 3 === 1 ? 'dat' : 'png';
+      entries.push({ index: i, file: `${id}.${ext}`, decoded_size: 0 });
+    }
+    renderList();
+  }
+
+  function assetUrl(file) {
+    return `${basePrefix}/${file}`;
+  }
 
   function switchPage(id, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     btn.classList.add('active');
-  }
-
-  async function initManifest() {
-    try {
-      const r = await fetch(`${ASSET_BASE}/manifest.json`);
-      if (!r.ok) throw new Error();
-      const data = await r.json();
-      entries = data.entries || [];
-      document.getElementById('statusBadge').textContent =
-        `Đã nạp ${entries.length} mục (${data.png_files} PNG · ${data.decoded_files - data.png_files} DAT)`;
-    } catch {
-      document.getElementById('statusBadge').textContent = 'Chế độ danh sách dự phòng (000–438)';
-      for (let i = 0; i < 439; i++) {
-        const id = String(i).padStart(3, '0');
-        const ext = TRANSLATED_DAT[`${id}.dat`] || i % 3 === 1 ? 'dat' : 'png';
-        entries.push({ index: i, file: `${id}.${ext}`, decoded_size: 0 });
-      }
-    }
-    renderList();
   }
 
   function renderList() {
@@ -481,15 +501,15 @@
     document.querySelectorAll('#fileUl li').forEach(el => el.classList.remove('active'));
     li.classList.add('active');
     const pane = document.getElementById('detailPane');
-    const url = `${ASSET_BASE}/${item.file}`;
+    const url = assetUrl(item.file);
 
     if (item.file.endsWith('.png')) {
       pane.innerHTML = `
         <div class="box">
           <h3>Ảnh ${item.file}</h3>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Index #${item.index} · ${item.decoded_size || '?'} bytes</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Đường dẫn: ${url}</p>
           <div class="img-stage">
-            <img src="${url}" onload="this.nextElementSibling.textContent = 'Kích thước: ' + this.naturalWidth + ' × ' + this.naturalHeight + ' px'">
+            <img src="${url}" onload="this.nextElementSibling.textContent = 'Kích thước: ' + this.naturalWidth + ' × ' + this.naturalHeight + ' px'" onerror="this.nextElementSibling.textContent = 'Chưa có file này trên repo'">
             <div style="margin-top:6px; font-size:12px; color:var(--gold);"></div>
           </div>
         </div>
@@ -499,6 +519,7 @@
       let hexText = '';
       try {
         const res = await fetch(url);
+        if (!res.ok) throw new Error();
         const buf = await res.arrayBuffer();
         const bytes = new Uint8Array(buf);
         if (!decodedChips.length) {
@@ -520,7 +541,9 @@
         }
         hexText = lines.join('\n');
       } catch {
-        hexText = 'Chưa đọc được nội dung nhị phân trực tiếp trên trình duyệt này.';
+        hexText = decodedChips.length
+          ? 'Hiển thị từ bảng dịch sẵn (chưa tải file .dat gốc trên repo).'
+          : 'Chưa có file .dat này trên repo.';
       }
 
       pane.innerHTML = `
@@ -529,23 +552,22 @@
           <div class="chips">
             ${decodedChips.length
               ? decodedChips.map(c => `<span class="chip">${c.replace(/</g, '&lt;')}</span>`).join('')
-              : '<span style="font-size:12px; color:var(--muted);">Dữ liệu nhị phân / tọa độ / cấu trúc riêng</span>'}
+              : '<span style="font-size:12px; color:var(--muted);">Chưa có chuỗi chữ hoặc chưa tải file lên repo</span>'}
           </div>
         </div>
         <div class="box">
-          <h3>Hex Dump (384 bytes đầu)</h3>
+          <h3>Trạng thái file / Hex Dump</h3>
           <pre class="dump">${hexText}</pre>
         </div>
       `;
     }
   }
 
-  // GAMEPLAY WEB
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const mapList = ['330.png', '427.png', '342.png', '025.png'];
+  const mapList = ['427.png', '330.png', '342.png', '025.png'];
   let mapIdx = 0;
-  let gold = 99999;
+  let gold = 100499;
 
   const mapImg = new Image();
   const charImg = new Image();
@@ -553,17 +575,21 @@
   const fxImg = new Image();
 
   function loadGameImages() {
-    mapImg.src = `${ASSET_BASE}/${mapList[mapIdx]}`;
-    charImg.src = `${ASSET_BASE}/284.png`;
-    bossImg.src = `${ASSET_BASE}/113.png`;
-    fxImg.src = `${ASSET_BASE}/236.png`;
+    mapImg.src = assetUrl(mapList[mapIdx]);
+    charImg.src = assetUrl('284.png');
+    bossImg.src = assetUrl('113.png');
+    fxImg.src = assetUrl('236.png');
+
+    const av = document.getElementById('hudAvatar');
+    av.onload = () => { av.style.display = 'block'; };
+    av.onerror = () => { av.style.display = 'none'; document.getElementById('avatarWrap').textContent = 'NV'; };
+    av.src = assetUrl('284.png');
   }
-  loadGameImages();
 
   const state = {
-    px: 260, py: 430, tx: 260, ty: 430,
+    px: 240, py: 380, tx: 240, ty: 380,
     hp: 1000, maxHp: 1000, mp: 500, maxMp: 500,
-    bx: 780, by: 400, bhp: 3000, bmaxHp: 3000,
+    bx: 740, by: 360, bhp: 3000, bmaxHp: 3000,
     fxFrame: 0, popups: []
   };
 
@@ -586,8 +612,8 @@
 
   function nextMap() {
     mapIdx = (mapIdx + 1) % mapList.length;
-    mapImg.src = `${ASSET_BASE}/${mapList[mapIdx]}`;
-    logMsg(`[Bản đồ] Chuyển sang ${mapList[mapIdx]}`);
+    mapImg.src = assetUrl(mapList[mapIdx]);
+    logMsg(`[Bản đồ] Đổi sang ${mapList[mapIdx]}`);
     syncHud();
   }
 
@@ -635,7 +661,7 @@
       },
       bag: {
         t: 'Túi Đồ & Quà Online (012.dat)',
-        list: ['000.png', '011.png', '021.png', '076.png', '105.png', '122.png', '163.png', '174.png']
+        list: ['065.png', '051.png', '091.png', '011.png', '021.png', '076.png']
       },
       mount: {
         t: 'Thú Cưỡi & Pet (072.dat / 089.dat)',
@@ -648,11 +674,11 @@
     cfg.list.forEach(fname => {
       const div = document.createElement('div');
       div.className = 'slot';
-      div.innerHTML = `<img src="${ASSET_BASE}/${fname}"><span>${fname}</span>`;
+      div.innerHTML = `<img src="${assetUrl(fname)}" onerror="this.style.opacity='0.25'"><span>${fname}</span>`;
       div.onclick = () => {
         if (mode === 'char') {
-          charImg.src = `${ASSET_BASE}/${fname}`;
-          document.getElementById('hudAvatar').src = `${ASSET_BASE}/${fname}`;
+          charImg.src = assetUrl(fname);
+          document.getElementById('hudAvatar').src = assetUrl(fname);
           logMsg(`[Nhân vật] Đổi tạo hình thành ${fname}`);
         } else {
           state.hp = state.maxHp;
@@ -673,6 +699,14 @@
 
   function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Nền dự phòng nếu chưa tải 427.png lên repo
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#0d1e2b');
+    grad.addColorStop(1, '#071018');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     if (mapImg.complete && mapImg.naturalWidth) {
       ctx.drawImage(mapImg, 0, 0, canvas.width, canvas.height);
     }
@@ -687,7 +721,17 @@
 
     if (bossImg.complete && bossImg.naturalWidth) {
       ctx.drawImage(bossImg, state.bx - 80, state.by - 95, 160, 180);
+    } else {
+      ctx.fillStyle = '#c92a2a';
+      ctx.beginPath();
+      ctx.arc(state.bx, state.by - 20, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffe08a';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BOSS', state.bx, state.by - 68);
     }
+
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
     ctx.fillRect(state.bx - 55, state.by - 115, 110, 10);
     ctx.fillStyle = '#f03e3e';
@@ -696,6 +740,15 @@
     const bob = Math.sin(Date.now() / 180) * 3;
     if (charImg.complete && charImg.naturalWidth) {
       ctx.drawImage(charImg, state.px - 75, state.py - 100 + bob, 150, 175);
+    } else {
+      ctx.fillStyle = '#38c9c7';
+      ctx.beginPath();
+      ctx.arc(state.px, state.py - 20 + bob, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#eef6f9';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BẠN', state.px, state.py - 62 + bob);
     }
 
     if (state.fxFrame > 0) {
@@ -727,7 +780,7 @@
     requestAnimationFrame(loop);
   }
 
-  initManifest();
+  detectBaseAndManifest().then(loadGameImages);
   syncHud();
   loop();
 </script>
